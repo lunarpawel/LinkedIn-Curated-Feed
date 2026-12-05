@@ -1,0 +1,11 @@
+# Your own data: your people list, feed, saved images and debug pages. Never publish these.
+data/
+config.local.json
+
+# Installed packages
+node_modules/
+
+# Left over from early test versions
+output/
+test-run.js
+start-chrome.cmd

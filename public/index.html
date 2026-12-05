@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curated Feed</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <strong>Curated Feed</strong>
+  <nav aria-label="Main">
+    <a href="#feed" id="nav-feed">Feed</a>
+    <a href="#people" id="nav-people">People</a>
+    <a href="#settings" id="nav-settings">Settings</a>
+  </nav>
+</header>
+
+<main>
+  <section id="view-feed" hidden>
+    <p id="profile-notice" class="notice" hidden>Choose a Chrome profile in <a href="#settings">Settings</a> to start refreshing.</p>
+    <div class="toolbar">
+      <button id="refresh" class="primary">Refresh</button>
+      <button id="stop" hidden>Stop</button>
+      <span id="last-run" class="muted"></span>
+    </div>
+    <div id="refresh-status" role="status"></div>
+
+    <div role="tablist" aria-label="Feed sections">
+      <button role="tab" id="tab-posts" aria-controls="panel-posts" aria-selected="true">Posts</button>
+      <button role="tab" id="tab-comments" aria-controls="panel-comments" aria-selected="false">Comments</button>
+    </div>
+    <div id="panel-posts" role="tabpanel" aria-labelledby="tab-posts"></div>
+    <div id="panel-comments" role="tabpanel" aria-labelledby="tab-comments" hidden></div>
+  </section>
+
+  <section id="view-people" hidden>
+    <p id="people-summary" class="muted"></p>
+
+    <input id="search" type="search" placeholder="Search all connections to add someone" aria-label="Search all connections" autocomplete="off">
+    <p id="people-status" class="muted" role="status">Search finds anyone in your connections. Press Enter to switch Posts for the top match.</p>
+
+    <div id="filters" role="group" aria-label="Show"></div>
+
+    <div id="connections-tools" hidden>
+      <p class="muted">Upload <strong>Connections.csv</strong> from LinkedIn's data export: Settings › Data privacy › Get a copy of your data › Connections. Uploading again only adds people who are new.</p>
+      <div class="toolbar">
+        <button id="import" class="primary">Upload connections</button>
+        <button id="delete-connections" class="danger">Delete connections</button>
+        <input id="import-file" type="file" accept=".csv,text/csv" hidden>
+      </div>
+    </div>
+
+    <div class="people-head" aria-hidden="true">
+      <span>Name</span><span>Posts</span><span>Comments</span>
+    </div>
+    <ul id="people-list"></ul>
+    <p id="people-empty" class="muted" hidden></p>
+
+    <form id="add-person" hidden>
+      <h2>Add someone who isn't a connection</h2>
+      <p class="muted">Paste the link to their LinkedIn profile. Posts are switched on when you add them.</p>
+      <label for="add-name">Name</label>
+      <input id="add-name" autocomplete="off" required>
+      <label for="add-url">Profile link</label>
+      <input id="add-url" type="url" placeholder="https://www.linkedin.com/in/…" autocomplete="off" required>
+      <p id="add-error" class="problem" role="alert" hidden></p>
+      <button class="primary">Add and follow posts</button>
+    </form>
+  </section>
+  <section id="view-settings" hidden>
+    <h1 id="settings-title">Chrome profile</h1>
+
+    <div id="profile-current" hidden>
+      <p>The app reads LinkedIn in the Chrome profile in this folder:</p>
+      <p><code id="profile-path"></code></p>
+      <p id="profile-state" class="muted"></p>
+      <div class="toolbar">
+        <button id="profile-open" class="primary">Open in Chrome</button>
+        <button id="profile-change">Change profile</button>
+        <button id="profile-remove" class="danger">Remove profile</button>
+      </div>
+    </div>
+
+    <form id="profile-form" hidden novalidate>
+      <div class="explain">
+        <p>To read LinkedIn, the app opens people's activity pages in Chrome, in the profile you choose here. <strong>You need to be signed in to LinkedIn in that profile.</strong></p>
+        <p>While the app's Chrome is open, other programs on this computer can control it, including anything signed in there. So use a profile that has nothing else in it: no email, no other accounts, no saved passwords, no extensions. A new profile is the safest choice.</p>
+        <p>Any LinkedIn account works. Unless that account uses private mode, people can see it visited their profile. An account that isn't connected to someone only sees their public posts.</p>
+      </div>
+
+      <fieldset>
+        <legend>Which profile?</legend>
+        <label class="choice">
+          <input type="radio" name="profile-mode" value="new" checked>
+          <span><strong>Create a new profile</strong> (recommended)<br><span class="muted">The app creates this folder and opens Chrome in it, so you can sign in to LinkedIn.</span></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="profile-mode" value="existing">
+          <span><strong>Use a profile I already set up</strong><br><span class="muted">A Chrome profile you started with its own folder. In that Chrome, open <code>chrome://version</code> and copy the <em>Profile Path</em>. Your main Chrome profile can't be used: Chrome doesn't let other programs control it.</span></span>
+        </label>
+      </fieldset>
+
+      <label for="profile-input" class="field-label">Folder</label>
+      <input id="profile-input" autocomplete="off" spellcheck="false">
+      <p id="profile-error" class="problem" role="alert" hidden></p>
+
+      <div class="toolbar">
+        <button id="profile-save" class="primary">Save and open Chrome</button>
+        <button id="profile-cancel" type="button" hidden>Cancel</button>
+      </div>
+    </form>
+
+    <p id="settings-status" role="status"></p>
+  </section>
+</main>
+
+<dialog id="remove-profile-dialog" aria-labelledby="remove-profile-title">
+  <h2 id="remove-profile-title">Stop using this profile?</h2>
+  <p>The app will stop using <code id="remove-profile-path"></code>. Refresh won't work until you choose a profile again.</p>
+  <p class="muted">The folder, and the LinkedIn sign-in in it, stay on your computer. To get rid of them, close that Chrome and delete the folder yourself.</p>
+  <div class="dialog-actions">
+    <button id="remove-profile-cancel">Cancel</button>
+    <button id="remove-profile-apply" class="danger-solid">Stop using it</button>
+  </div>
+</dialog>
+
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <h2 id="import-title">Upload connections</h2>
+  <div id="import-summary"></div>
+  <div class="dialog-actions">
+    <button id="import-cancel">Cancel</button>
+    <button id="import-apply" class="primary">Apply changes</button>
+  </div>
+</dialog>
+
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <h2 id="delete-title">Delete connections</h2>
+  <div id="delete-summary"></div>
+  <div class="dialog-actions">
+    <button id="delete-cancel">Cancel</button>
+    <button id="delete-apply" class="danger-solid">Delete</button>
+  </div>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

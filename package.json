@@ -1,0 +1,17 @@
+{
+  "name": "linkedin-feed",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A curated LinkedIn feed of only the people you choose, running on your own computer",
+  "scripts": {
+    "start": "node server.js",
+    "chrome": "node chrome.js",
+    "test": "node --test test/connections.test.js test/scraper.test.js test/profile.test.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
